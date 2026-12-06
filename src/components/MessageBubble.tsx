@@ -65,6 +65,15 @@ export function MessageBubble({
           <textarea
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                handleSaveEdit()
+              } else if (e.key === 'Escape') {
+                setEditText(message.body)
+                setIsEditing(false)
+              }
+            }}
             rows={2}
             autoFocus
             className="w-full px-3.5 py-2 rounded-[18px] border border-[#0A84FF] bg-[var(--input-bg)] text-[var(--text-primary)] text-[16px] leading-[1.35] focus:outline-none resize-none"
@@ -99,7 +108,7 @@ export function MessageBubble({
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Message actions"
-            className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity px-1.5 py-1 rounded-full text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/10 text-[13px] leading-none cursor-pointer shrink-0"
+            className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity px-1.5 py-1 rounded-full text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/10 text-[13px] leading-none cursor-pointer shrink-0"
           >
             •••
           </button>

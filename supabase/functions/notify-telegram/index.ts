@@ -13,8 +13,8 @@ Deno.serve(async (req: Request) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
-  const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN')
-  const chatId = Deno.env.get('TELEGRAM_CHAT_ID')
+  const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN')?.trim()
+  const chatId = Deno.env.get('TELEGRAM_CHAT_ID')?.trim()
 
   if (!botToken || !chatId) {
     return new Response(
@@ -46,7 +46,9 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({ chat_id: chatId, text }),
     })
 
-    return new Response(JSON.stringify({ ok: res.ok }), {
+    const data = await res.json()
+
+    return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (err) {

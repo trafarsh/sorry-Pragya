@@ -4,6 +4,16 @@ import type { Message } from '../types'
 
 const PAGE_SIZE = 50
 
+function getHiddenIds(userId: string | null): Set<string> {
+  if (!userId) return new Set()
+  try {
+    const raw = localStorage.getItem(`deleted_messages_${userId}`)
+    return new Set(raw ? (JSON.parse(raw) as string[]) : [])
+  } catch {
+    return new Set()
+  }
+}
+
 export function useMessages(currentUserId: string | null) {
   const [messages, setMessages] = useState<Message[]>([])
   const [hasMore, setHasMore] = useState(false)
@@ -31,7 +41,10 @@ export function useMessages(currentUserId: string | null) {
         return
       }
 
-      const ordered = (data as Message[]).reverse()
+      const hidden = getHiddenIds(currentUserId)
+      const ordered = (data as Message[])
+        .reverse()
+        .filter((m) => !hidden.has(m.id))
       setMessages(ordered)
       setHasMore(data.length === PAGE_SIZE)
       setLoading(false)
@@ -188,9 +201,20 @@ export function useMessages(currentUserId: string | null) {
     }
   }, [])
 
-  const deleteForMe = useCallback((id: string) => {
-    setMessages((prev) => prev.filter((m) => m.id !== id))
-  }, [])
+  const deleteForMe = useCallback(
+    (id: string) => {
+      setMessages((prev) => prev.filter((m) => m.id !== id))
+      if (currentUserId) {
+        const hidden = getHiddenIds(currentUserId)
+        hidden.add(id)
+        localStorage.setItem(
+          `deleted_messages_${currentUserId}`,
+          JSON.stringify([...hidden]),
+        )
+      }
+    },
+    [currentUserId],
+  )
 
   return {
     messages,
