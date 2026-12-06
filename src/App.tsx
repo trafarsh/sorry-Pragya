@@ -74,7 +74,7 @@ export default function App() {
   return (
     <div className="w-full max-w-[480px] mx-auto h-[100dvh] flex flex-col bg-[var(--bg-primary)] sm:border-x sm:border-[var(--hairline)]">
       <ChatHeader
-        name="Sorry Pragya"
+        name={partnerName}
         isOnline={isPartnerOnline}
         isTyping={isPartnerTyping}
         lastSeen={partnerLastSeen}
