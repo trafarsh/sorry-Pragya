@@ -9,6 +9,9 @@ interface MessageListProps {
   isPartnerTyping: boolean
   hasMore?: boolean
   onLoadMore?: () => void
+  onEdit?: (id: string, newBody: string) => void
+  onUnsend?: (id: string) => void
+  onDelete?: (id: string) => void
 }
 
 function formatDateSeparator(iso: string): string {
@@ -50,6 +53,9 @@ export function MessageList({
   isPartnerTyping,
   hasMore = false,
   onLoadMore,
+  onEdit,
+  onUnsend,
+  onDelete,
 }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -134,6 +140,9 @@ export function MessageList({
                 isSent={isSent}
                 isFirstInGroup={isFirstInGroup}
                 isLastInGroup={isLastInGroup}
+                onEdit={onEdit}
+                onUnsend={onUnsend}
+                onDelete={onDelete}
               />
 
               {index === lastSentIndex && (

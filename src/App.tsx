@@ -20,7 +20,15 @@ export default function App() {
     setCurrentUserId(id)
   }
 
-  const { messages, hasMore, loadMore, sendMessage } = useMessages(currentUserId)
+  const {
+    messages,
+    hasMore,
+    loadMore,
+    sendMessage,
+    editMessage,
+    unsendMessage,
+    deleteForMe,
+  } = useMessages(currentUserId)
   const {
     partnerName,
     partnerLastSeen,
@@ -77,6 +85,9 @@ export default function App() {
         isPartnerTyping={isPartnerTyping}
         hasMore={hasMore}
         onLoadMore={loadMore}
+        onEdit={editMessage}
+        onUnsend={unsendMessage}
+        onDelete={deleteForMe}
       />
       <InputBar onSend={sendMessage} onTyping={sendTyping} />
     </div>

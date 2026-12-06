@@ -93,6 +93,16 @@ export function useMessages(currentUserId: string | null) {
           )
         },
       )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'messages' },
+        (payload) => {
+          const deletedId = (payload.old as { id?: string }).id
+          if (deletedId) {
+            setMessages((prev) => prev.filter((m) => m.id !== deletedId))
+          }
+        },
+      )
       .subscribe()
 
     return () => {
@@ -152,5 +162,44 @@ export function useMessages(currentUserId: string | null) {
     [currentUserId],
   )
 
-  return { messages, hasMore, loading, loadMore, sendMessage }
+  const editMessage = useCallback(async (id: string, newBody: string) => {
+    const trimmed = newBody.trim()
+    if (!trimmed) return
+    const editedAt = new Date().toISOString()
+
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === id ? { ...m, body: trimmed, edited_at: editedAt } : m,
+      ),
+    )
+
+    if (supabase) {
+      await supabase
+        .from('messages')
+        .update({ body: trimmed, edited_at: editedAt })
+        .eq('id', id)
+    }
+  }, [])
+
+  const unsendMessage = useCallback(async (id: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id))
+    if (supabase) {
+      await supabase.from('messages').delete().eq('id', id)
+    }
+  }, [])
+
+  const deleteForMe = useCallback((id: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id))
+  }, [])
+
+  return {
+    messages,
+    hasMore,
+    loading,
+    loadMore,
+    sendMessage,
+    editMessage,
+    unsendMessage,
+    deleteForMe,
+  }
 }
