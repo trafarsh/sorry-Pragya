@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from './lib/supabase'
 import { useMessages } from './hooks/useMessages'
 import { usePresence } from './hooks/usePresence'
 import { ChatHeader } from './components/ChatHeader'
@@ -19,6 +20,16 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY, id)
     setCurrentUserId(id)
   }
+
+  useEffect(() => {
+    if (currentUserId === 'pragya' && supabase) {
+      supabase.functions
+        .invoke('notify-whatsapp', {
+          body: { event: 'opened', userId: 'pragya' },
+        })
+        .catch(() => {})
+    }
+  }, [currentUserId])
 
   const {
     messages,
