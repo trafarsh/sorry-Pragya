@@ -1,0 +1,17 @@
+export type MessageStatus = 'sending' | 'delivered' | 'read'
+
+export interface Message {
+  id: string
+  sender_id: string
+  body: string
+  created_at: string
+  delivered_at: string | null
+  read_at: string | null
+  status?: MessageStatus
+}
+
+export interface Profile {
+  id: string
+  name: string
+  last_seen: string | null
+}

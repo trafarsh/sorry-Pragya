@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.82);
+  --bubble-sent: #0a84ff;
+  --bubble-received: #e9e9eb;
+  --text-primary: #000000;
+  --text-secondary: #8e8e93;
+  --hairline: #d1d1d6;
+  --input-bg: #ffffff;
+  --input-border: #d1d1d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #000000;
+    --bg-header: rgba(0, 0, 0, 0.82);
+    --bubble-sent: #0a84ff;
+    --bubble-received: #262629;
+    --text-primary: #ffffff;
+    --text-secondary: #8e8e93;
+    --hairline: #38383a;
+    --input-bg: #1c1c1e;
+    --input-border: #38383a;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Message slide & fade in (150ms) */
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-message-in {
+  animation: messageIn 150ms ease-out forwards;
+}
+
+/* Typing indicator pulse */
+@keyframes typingDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.typing-dot-1 {
+  animation: typingDot 1.2s infinite ease-in-out 0ms;
+}
+.typing-dot-2 {
+  animation: typingDot 1.2s infinite ease-in-out 200ms;
+}
+.typing-dot-3 {
+  animation: typingDot 1.2s infinite ease-in-out 400ms;
+}
+
+/* Hide scrollbar for clean iOS look */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
