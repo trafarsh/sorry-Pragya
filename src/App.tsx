@@ -24,7 +24,7 @@ export default function App() {
   useEffect(() => {
     if (currentUserId === 'pragya' && supabase) {
       supabase.functions
-        .invoke('notify-whatsapp', {
+        .invoke('notify-telegram', {
           body: { event: 'opened', userId: 'pragya' },
         })
         .catch(() => {})
