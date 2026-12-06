@@ -114,6 +114,7 @@ export function MessageBubble({
           </button>
 
           <div
+            onClick={() => setMenuOpen((prev) => !prev)}
             onMouseEnter={() => setShowTimestamp(true)}
             onMouseLeave={() => setShowTimestamp(false)}
             onContextMenu={(e) => {
