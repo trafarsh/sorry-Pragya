@@ -160,7 +160,7 @@ export function MessageBubble({
             onClick={() => setMenuOpen(false)}
           />
           <div
-            className={`absolute z-40 bottom-full mb-1.5 min-w-[140px] rounded-[14px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-lg overflow-hidden ${
+            className={`absolute z-40 top-full mt-1.5 min-w-[140px] rounded-[14px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-lg overflow-hidden ${
               isSent ? 'right-3' : 'left-3'
             }`}
           >
