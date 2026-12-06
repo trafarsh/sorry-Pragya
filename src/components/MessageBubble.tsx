@@ -56,9 +56,9 @@ export function MessageBubble({
 
   return (
     <div
-      className={`group relative flex flex-col ${isSent ? 'items-end' : 'items-start'} ${
-        isFirstInGroup ? 'mt-[10px]' : 'mt-[2px]'
-      } px-3 animate-message-in`}
+      className={`group relative flex flex-col ${menuOpen ? 'z-50' : 'z-0'} ${
+        isSent ? 'items-end' : 'items-start'
+      } ${isFirstInGroup ? 'mt-[10px]' : 'mt-[2px]'} px-3 animate-message-in`}
     >
       {isEditing ? (
         <div className="flex flex-col gap-1.5 max-w-[75%] w-full items-end">
