@@ -98,7 +98,7 @@ export const MessageBubble = memo(function MessageBubble({
       className={`group relative flex flex-col ${menuOpen ? 'z-50' : 'z-0'} ${
         isSent ? 'items-end' : 'items-start'
       } ${isFirstInGroup ? 'mt-[10px]' : 'mt-[2px]'} ${
-        reactionEntries.length > 0 ? 'mb-2' : ''
+        reactionEntries.length > 0 ? 'mt-3.5 mb-1.5' : ''
       } px-3 animate-message-in`}
     >
       {replyToMessage && (
@@ -177,7 +177,9 @@ export const MessageBubble = memo(function MessageBubble({
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchEnd}
-            className={`relative px-3.5 py-2 rounded-[18px] text-[16px] leading-[1.35] break-words whitespace-pre-wrap select-text cursor-pointer ${
+            className={`relative rounded-[18px] text-[16px] leading-[1.35] break-words whitespace-pre-wrap select-text cursor-pointer ${
+              message.media_type === 'image' ? 'p-1' : 'px-3.5 py-2'
+            } ${
               isSent
                 ? 'bg-[var(--bubble-sent)] text-white'
                 : 'bg-[var(--bubble-received)] text-[var(--text-primary)]'

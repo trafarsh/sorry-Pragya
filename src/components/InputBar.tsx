@@ -145,7 +145,7 @@ export function InputBar({
           </svg>
         </button>
 
-        <div className="flex-1 flex items-end rounded-[20px] border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-1.5 min-h-[36px]">
+        <div className="flex-1 flex items-end rounded-[20px] border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-1.5 min-h-[36px] focus-within:border-[#0A84FF] transition-colors">
           <textarea
             ref={textareaRef}
             rows={1}
