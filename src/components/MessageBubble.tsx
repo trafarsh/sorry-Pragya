@@ -1,4 +1,4 @@
-import { memo, useState, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { Message } from '../types'
 
 const TAPBACKS = ['❤️', '👍', '👎', '😂', '‼️', '❓'] as const
@@ -21,6 +21,94 @@ function formatTime(iso: string): string {
     hour: 'numeric',
     minute: '2-digit',
   })
+}
+
+function AudioPlayer({ src, isSent }: { src: string; isSent: boolean }) {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [duration, setDuration] = useState(0)
+
+  useEffect(() => {
+    const el = audioRef.current
+    if (!el) return
+    const onTime = () => {
+      if (el.duration) setProgress((el.currentTime / el.duration) * 100)
+    }
+    const onLoaded = () => {
+      if (Number.isFinite(el.duration)) setDuration(el.duration)
+    }
+    const onEnded = () => {
+      setPlaying(false)
+      setProgress(0)
+    }
+    el.addEventListener('timeupdate', onTime)
+    el.addEventListener('loadedmetadata', onLoaded)
+    el.addEventListener('ended', onEnded)
+    return () => {
+      el.removeEventListener('timeupdate', onTime)
+      el.removeEventListener('loadedmetadata', onLoaded)
+      el.removeEventListener('ended', onEnded)
+    }
+  }, [])
+
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    const el = audioRef.current
+    if (!el) return
+    if (playing) {
+      el.pause()
+      setPlaying(false)
+    } else {
+      el.play().catch(() => {})
+      setPlaying(true)
+    }
+  }
+
+  const formatSec = (s: number) => {
+    const mins = Math.floor(s / 60)
+    const secs = Math.floor(s % 60)
+    return `${mins}:${secs.toString().padStart(2, '0')}`
+  }
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="flex items-center gap-2.5 min-w-[180px] py-0.5"
+    >
+      <audio ref={audioRef} src={src} preload="metadata" />
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? 'Pause audio' : 'Play audio'}
+        className={`flex items-center justify-center w-8 h-8 rounded-full shrink-0 cursor-pointer active:scale-95 ${
+          isSent ? 'bg-white text-[#0A84FF]' : 'bg-[#0A84FF] text-white'
+        }`}
+      >
+        {playing ? (
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+            <rect x="2" y="1.5" width="3" height="9" rx="1" />
+            <rect x="7" y="1.5" width="3" height="9" rx="1" />
+          </svg>
+        ) : (
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+            <path d="M3 1.8v8.4a.5.5 0 0 0 .76.43l6.8-4.2a.5.5 0 0 0 0-.86l-6.8-4.2A.5.5 0 0 0 3 1.8z" />
+          </svg>
+        )}
+      </button>
+      <div className="flex-1 flex flex-col gap-1">
+        <div className="h-1.5 w-full rounded-full bg-current/20 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-current transition-all duration-100"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <span className="text-[10px] opacity-75 leading-none">
+          {duration > 0 ? formatSec(duration) : 'Audio'}
+        </span>
+      </div>
+    </div>
+  )
 }
 
 function renderBodyWithLinks(text: string, isSent: boolean) {
@@ -192,12 +280,7 @@ export const MessageBubble = memo(function MessageBubble({
                 className="max-w-[220px] rounded-[12px] object-cover"
               />
             ) : message.media_type === 'audio' && message.media_url ? (
-              <audio
-                src={message.media_url}
-                controls
-                onClick={(e) => e.stopPropagation()}
-                className="max-w-[220px] h-9"
-              />
+              <AudioPlayer src={message.media_url} isSent={isSent} />
             ) : (
               renderBodyWithLinks(message.body, isSent)
             )}
@@ -276,7 +359,8 @@ export const MessageBubble = memo(function MessageBubble({
 
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation()
                 setMenuOpen(false)
                 onReply?.(message)
               }}
@@ -286,7 +370,10 @@ export const MessageBubble = memo(function MessageBubble({
             </button>
             <button
               type="button"
-              onClick={handleCopy}
+              onClick={(e) => {
+                e.stopPropagation()
+                handleCopy()
+              }}
               className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
             >
               Copy
@@ -295,7 +382,8 @@ export const MessageBubble = memo(function MessageBubble({
               <>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation()
                     setMenuOpen(false)
                     setEditText(message.body)
                     setIsEditing(true)
@@ -306,7 +394,8 @@ export const MessageBubble = memo(function MessageBubble({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation()
                     setMenuOpen(false)
                     onUnsend?.(message.id)
                   }}
@@ -318,7 +407,8 @@ export const MessageBubble = memo(function MessageBubble({
             )}
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation()
                 setMenuOpen(false)
                 onDelete?.(message.id)
               }}
