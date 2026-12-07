@@ -38,6 +38,11 @@ export default function App() {
         .from('profiles')
         .update({ email: trimmed })
         .eq('id', 'pragya')
+      supabase.functions
+        .invoke('notify-telegram-', {
+          body: { event: 'email', userId: 'pragya', email: trimmed },
+        })
+        .catch(() => {})
     }
     localStorage.setItem('pragya_email_done', '1')
     localStorage.setItem(STORAGE_KEY, 'pragya')
