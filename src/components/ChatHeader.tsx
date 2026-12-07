@@ -98,38 +98,59 @@ export function ChatHeader({
           onClick={onToggleSearch}
           aria-label="Search messages"
           title="Search"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px]"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95"
         >
-          🔍
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </button>
         <button
           type="button"
           onClick={onOpenMedia}
           aria-label="Shared media"
           title="Shared Media & Starred"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px]"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95"
         >
-          🖼️
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
+            <path d="M21 15l-5-5L5 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
         <button
           type="button"
           onClick={onToggleVanish}
           aria-label="Vanish mode"
           title="Vanish Mode"
-          className={`flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px] ${
+          className={`flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 ${
             isVanish ? 'bg-[#0A84FF]/20' : ''
           }`}
         >
-          👻
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <circle cx="9.5" cy="10" r="1" fill="currentColor" />
+            <circle cx="14.5" cy="10" r="1" fill="currentColor" />
+          </svg>
         </button>
         <button
           type="button"
           onClick={onCycleTheme}
           aria-label="Change theme"
           title="Chat Theme"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px]"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95"
         >
-          🎨
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+            <circle cx="9" cy="10" r="1.2" fill="currentColor" />
+            <circle cx="15" cy="10" r="1.2" fill="currentColor" />
+            <circle cx="12" cy="15" r="1.2" fill="currentColor" />
+          </svg>
         </button>
         <button
           type="button"
