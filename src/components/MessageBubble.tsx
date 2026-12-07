@@ -355,108 +355,111 @@ export const MessageBubble = memo(function MessageBubble({
             onClick={() => setMenuOpen(false)}
           />
           <div
-            className={`absolute z-40 top-full mt-1.5 min-w-[180px] rounded-[16px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-lg overflow-hidden ${
+            className={`absolute z-40 top-full mt-2 w-[210px] rounded-[18px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-xl overflow-hidden ${
               isSent ? 'right-3' : 'left-3'
             }`}
           >
-            {/* iMessage Tapback bar */}
-            <div className="flex items-center justify-between px-2.5 py-2 border-b-[0.5px] border-[var(--hairline)]">
+            {/* Tapback bar */}
+            <div className="flex items-center justify-between px-3 py-2.5 border-b-[0.5px] border-[var(--hairline)]">
               {TAPBACKS.map((emoji) => (
                 <button
                   key={emoji}
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation()
                     setMenuOpen(false)
                     onReact?.(message.id, emoji)
                   }}
-                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/15 text-[15px] transition-transform active:scale-125 cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/15 text-[16px] transition-transform active:scale-125 cursor-pointer"
                 >
                   {emoji}
                 </button>
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setMenuOpen(false)
-                onReply?.(message)
-              }}
-              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
-            >
-              Reply
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setMenuOpen(false)
-                onPin?.(message.id)
-              }}
-              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
-            >
-              {message.is_pinned ? 'Unpin' : 'Pin'}
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setMenuOpen(false)
-                onStar?.(message.id)
-              }}
-              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
-            >
-              {message.is_starred ? 'Unstar' : 'Star'}
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                handleCopy()
-              }}
-              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
-            >
-              Copy
-            </button>
-            {isSent && (
-              <>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setMenuOpen(false)
-                    setEditText(message.body)
-                    setIsEditing(true)
-                  }}
-                  className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setMenuOpen(false)
-                    onUnsend?.(message.id)
-                  }}
-                  className="w-full px-4 py-2.5 text-left text-[14px] text-red-500 hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
-                >
-                  Unsend
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setMenuOpen(false)
-                onDelete?.(message.id)
-              }}
-              className="w-full px-4 py-2.5 text-left text-[14px] text-red-500 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-            >
-              Delete
-            </button>
+            <div className="flex flex-col py-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuOpen(false)
+                  onReply?.(message)
+                }}
+                className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+              >
+                Reply
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuOpen(false)
+                  onPin?.(message.id)
+                }}
+                className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+              >
+                {message.is_pinned ? 'Unpin' : 'Pin'}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuOpen(false)
+                  onStar?.(message.id)
+                }}
+                className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+              >
+                {message.is_starred ? 'Unstar' : 'Star'}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleCopy()
+                }}
+                className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+              >
+                Copy
+              </button>
+              {isSent && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setMenuOpen(false)
+                      setEditText(message.body)
+                      setIsEditing(true)
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setMenuOpen(false)
+                      onUnsend?.(message.id)
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-red-500 hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+                  >
+                    Unsend
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuOpen(false)
+                  onDelete?.(message.id)
+                }}
+                className="w-full px-4 py-2.5 text-left text-[14px] font-medium text-red-500 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </>
       )}
