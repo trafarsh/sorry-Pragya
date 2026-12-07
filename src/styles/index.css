@@ -41,20 +41,18 @@ body,
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Message slide & fade in (150ms) */
+/* Message fade in (150ms) - no transform so fixed modals are never trapped */
 @keyframes messageIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .animate-message-in {
-  animation: messageIn 150ms ease-out forwards;
+  animation: messageIn 150ms ease-out;
 }
 
 /* Typing indicator pulse */
