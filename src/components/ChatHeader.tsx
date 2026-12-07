@@ -3,9 +3,14 @@ interface ChatHeaderProps {
   isOnline: boolean
   isTyping: boolean
   lastSeen?: string | null
+  isVanish?: boolean
   onSwitchUser?: () => void
   onAudioCall?: () => void
   onVideoCall?: () => void
+  onToggleSearch?: () => void
+  onOpenMedia?: () => void
+  onToggleVanish?: () => void
+  onCycleTheme?: () => void
 }
 
 function formatLastSeen(iso?: string | null): string {
@@ -25,9 +30,14 @@ export function ChatHeader({
   isOnline,
   isTyping,
   lastSeen,
+  isVanish = false,
   onSwitchUser,
   onAudioCall,
   onVideoCall,
+  onToggleSearch,
+  onOpenMedia,
+  onToggleVanish,
+  onCycleTheme,
 }: ChatHeaderProps) {
   const initial = name.trim().charAt(0).toUpperCase() || '?'
   const statusText = isTyping
@@ -81,8 +91,46 @@ export function ChatHeader({
         </span>
       </div>
 
-      {/* Audio & Video Call buttons */}
-      <div className="flex items-center gap-1 shrink-0">
+      {/* Action buttons */}
+      <div className="flex items-center gap-0.5 shrink-0">
+        <button
+          type="button"
+          onClick={onToggleSearch}
+          aria-label="Search messages"
+          title="Search"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px]"
+        >
+          🔍
+        </button>
+        <button
+          type="button"
+          onClick={onOpenMedia}
+          aria-label="Shared media"
+          title="Shared Media & Starred"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px]"
+        >
+          🖼️
+        </button>
+        <button
+          type="button"
+          onClick={onToggleVanish}
+          aria-label="Vanish mode"
+          title="Vanish Mode"
+          className={`flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px] ${
+            isVanish ? 'bg-[#0A84FF]/20' : ''
+          }`}
+        >
+          👻
+        </button>
+        <button
+          type="button"
+          onClick={onCycleTheme}
+          aria-label="Change theme"
+          title="Chat Theme"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95 text-[14px]"
+        >
+          🎨
+        </button>
         <button
           type="button"
           onClick={onAudioCall}

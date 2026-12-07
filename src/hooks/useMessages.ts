@@ -4,6 +4,26 @@ import type { Message } from '../types'
 
 const PAGE_SIZE = 50
 
+function playChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const ctx = new AudioCtx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(880, ctx.currentTime)
+    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08)
+    gain.gain.setValueAtTime(0.08, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.18)
+  } catch {
+    // ignore audio autoplay restrictions
+  }
+}
+
 function getHiddenIds(userId: string | null): Set<string> {
   if (!userId) return new Set()
   try {
@@ -94,16 +114,16 @@ export function useMessages(currentUserId: string | null) {
           })
 
           if (incoming.sender_id !== currentUserId) {
-            if (
-              document.visibilityState === 'hidden' &&
-              'Notification' in window &&
-              Notification.permission === 'granted'
-            ) {
-              const senderName = incoming.sender_id === 'arshad' ? 'Arshad' : 'Pragya'
-              new Notification(senderName, {
-                body: incoming.body,
-                icon: '/favicon.svg',
-              })
+            playChime()
+            if (document.visibilityState === 'hidden') {
+              document.title = '(New) Sorry Pragya'
+              if ('Notification' in window && Notification.permission === 'granted') {
+                const senderName = incoming.sender_id === 'arshad' ? 'Arshad' : 'Pragya'
+                new Notification(senderName, {
+                  body: incoming.body,
+                  icon: '/favicon.svg',
+                })
+              }
             }
 
             const now = new Date().toISOString()
@@ -149,6 +169,7 @@ export function useMessages(currentUserId: string | null) {
 
     const handleVisibility = async () => {
       if (document.visibilityState !== 'visible') return
+      document.title = 'Sorry Pragya'
       const now = new Date().toISOString()
       await client
         .from('messages')
@@ -181,7 +202,7 @@ export function useMessages(currentUserId: string | null) {
   }, [hasMore, messages])
 
   const sendMessage = useCallback(
-    async (body: string, replyToId?: string | null) => {
+    async (body: string, replyToId?: string | null, isVanish = false) => {
       if (!supabase || !currentUserId) return
       const tempId = `temp-${Date.now()}`
       const optimistic: Message = {
@@ -193,6 +214,7 @@ export function useMessages(currentUserId: string | null) {
         read_at: null,
         reactions: {},
         reply_to: replyToId ?? null,
+        is_vanish: isVanish,
         status: 'sending',
       }
 
@@ -201,6 +223,7 @@ export function useMessages(currentUserId: string | null) {
       const insertPayload: Record<string, unknown> = {
         sender_id: currentUserId,
         body,
+        is_vanish: isVanish,
       }
       if (replyToId) {
         insertPayload.reply_to = replyToId
@@ -337,6 +360,34 @@ export function useMessages(currentUserId: string | null) {
     [currentUserId],
   )
 
+  const togglePin = useCallback(async (id: string) => {
+    let nextVal = false
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id !== id) return m
+        nextVal = !m.is_pinned
+        return { ...m, is_pinned: nextVal }
+      }),
+    )
+    if (supabase && !id.startsWith('temp-')) {
+      await supabase.from('messages').update({ is_pinned: nextVal }).eq('id', id)
+    }
+  }, [])
+
+  const toggleStar = useCallback(async (id: string) => {
+    let nextVal = false
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id !== id) return m
+        nextVal = !m.is_starred
+        return { ...m, is_starred: nextVal }
+      }),
+    )
+    if (supabase && !id.startsWith('temp-')) {
+      await supabase.from('messages').update({ is_starred: nextVal }).eq('id', id)
+    }
+  }, [])
+
   return {
     messages,
     hasMore,
@@ -348,5 +399,7 @@ export function useMessages(currentUserId: string | null) {
     unsendMessage,
     deleteForMe,
     toggleReaction,
+    togglePin,
+    toggleStar,
   }
 }

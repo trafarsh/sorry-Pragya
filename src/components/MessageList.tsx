@@ -14,6 +14,9 @@ interface MessageListProps {
   onDelete?: (id: string) => void
   onReply?: (message: Message) => void
   onReact?: (id: string, emoji: string) => void
+  onPin?: (id: string) => void
+  onStar?: (id: string) => void
+  onImageClick?: (url: string) => void
 }
 
 function formatDateSeparator(iso: string): string {
@@ -60,6 +63,9 @@ export function MessageList({
   onDelete,
   onReply,
   onReact,
+  onPin,
+  onStar,
+  onImageClick,
 }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -157,6 +163,9 @@ export function MessageList({
                 onDelete={onDelete}
                 onReply={onReply}
                 onReact={onReact}
+                onPin={onPin}
+                onStar={onStar}
+                onImageClick={onImageClick}
               />
 
               {index === lastSentIndex && (
@@ -175,7 +184,7 @@ export function MessageList({
         <div ref={bottomRef} className="h-1" />
       </div>
 
-      {showNewPill && (
+      {showNewPill ? (
         <button
           type="button"
           onClick={() => scrollToBottom('smooth')}
@@ -183,7 +192,16 @@ export function MessageList({
         >
           ↓ New message
         </button>
-      )}
+      ) : !isNearBottom ? (
+        <button
+          type="button"
+          onClick={() => scrollToBottom('smooth')}
+          aria-label="Scroll to bottom"
+          className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-[var(--bg-header)] backdrop-blur-md border-[0.5px] border-[var(--hairline)] text-[14px] font-medium text-[#0A84FF] shadow-sm cursor-pointer flex items-center justify-center"
+        >
+          ↓
+        </button>
+      ) : null}
     </div>
   )
 }

@@ -14,6 +14,9 @@ interface MessageBubbleProps {
   onDelete?: (id: string) => void
   onReply?: (message: Message) => void
   onReact?: (id: string, emoji: string) => void
+  onPin?: (id: string) => void
+  onStar?: (id: string) => void
+  onImageClick?: (url: string) => void
 }
 
 function formatTime(iso: string): string {
@@ -146,6 +149,9 @@ export const MessageBubble = memo(function MessageBubble({
   onDelete,
   onReply,
   onReact,
+  onPin,
+  onStar,
+  onImageClick,
 }: MessageBubbleProps) {
   const [showTimestamp, setShowTimestamp] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -256,6 +262,11 @@ export const MessageBubble = memo(function MessageBubble({
 
           <div
             onClick={() => setMenuOpen((prev) => !prev)}
+            onDoubleClick={(e) => {
+              e.stopPropagation()
+              setMenuOpen(false)
+              onReact?.(message.id, '❤️')
+            }}
             onMouseEnter={() => setShowTimestamp(true)}
             onMouseLeave={() => setShowTimestamp(false)}
             onContextMenu={(e) => {
@@ -277,7 +288,11 @@ export const MessageBubble = memo(function MessageBubble({
               <img
                 src={message.media_url}
                 alt="Shared photo"
-                className="max-w-[220px] rounded-[12px] object-cover"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onImageClick?.(message.media_url!)
+                }}
+                className="max-w-[220px] rounded-[12px] object-cover cursor-zoom-in"
               />
             ) : message.media_type === 'audio' && message.media_url ? (
               <AudioPlayer src={message.media_url} isSent={isSent} />
@@ -322,8 +337,11 @@ export const MessageBubble = memo(function MessageBubble({
         </div>
       )}
 
-      {(showTimestamp || message.edited_at) && !isEditing && (
+      {(showTimestamp || message.edited_at || message.is_pinned || message.is_starred || message.is_vanish) && !isEditing && (
         <span className="mt-0.5 px-1 text-[11px] text-[var(--text-secondary)]">
+          {message.is_vanish ? '👻 ' : ''}
+          {message.is_pinned ? '📌 ' : ''}
+          {message.is_starred ? '⭐ ' : ''}
           {message.edited_at ? 'Edited · ' : ''}
           {showTimestamp ? formatTime(message.created_at) : ''}
         </span>
@@ -367,6 +385,28 @@ export const MessageBubble = memo(function MessageBubble({
               className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
             >
               Reply
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setMenuOpen(false)
+                onPin?.(message.id)
+              }}
+              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+            >
+              {message.is_pinned ? 'Unpin' : 'Pin'}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setMenuOpen(false)
+                onStar?.(message.id)
+              }}
+              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+            >
+              {message.is_starred ? 'Unstar' : 'Star'}
             </button>
             <button
               type="button"

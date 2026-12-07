@@ -12,6 +12,9 @@ export interface Message {
   reply_to?: string | null
   media_url?: string | null
   media_type?: 'image' | 'audio' | null
+  is_pinned?: boolean
+  is_starred?: boolean
+  is_vanish?: boolean
   status?: MessageStatus
 }
 
