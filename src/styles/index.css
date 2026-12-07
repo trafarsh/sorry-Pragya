@@ -2,27 +2,27 @@
 
 :root {
   --bg-primary: #ffffff;
-  --bg-header: rgba(255, 255, 255, 0.82);
-  --bubble-sent: #0a84ff;
-  --bubble-received: #e9e9eb;
+  --bg-header: rgba(255, 255, 255, 0.92);
+  --bubble-sent: linear-gradient(135deg, #3797f0 0%, #833ab4 50%, #e1306c 100%);
+  --bubble-received: #efefef;
   --text-primary: #000000;
-  --text-secondary: #8e8e93;
-  --hairline: #d1d1d6;
+  --text-secondary: #737373;
+  --hairline: #dbdbdb;
   --input-bg: #ffffff;
-  --input-border: #d1d1d6;
+  --input-border: #dbdbdb;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg-primary: #000000;
-    --bg-header: rgba(0, 0, 0, 0.82);
-    --bubble-sent: #0a84ff;
-    --bubble-received: #262629;
+    --bg-header: rgba(0, 0, 0, 0.92);
+    --bubble-sent: linear-gradient(135deg, #3797f0 0%, #833ab4 50%, #e1306c 100%);
+    --bubble-received: #262626;
     --text-primary: #ffffff;
-    --text-secondary: #8e8e93;
-    --hairline: #38383a;
-    --input-bg: #1c1c1e;
-    --input-border: #38383a;
+    --text-secondary: #a8a8a8;
+    --hairline: #262626;
+    --input-bg: #000000;
+    --input-border: #363636;
   }
 }
 

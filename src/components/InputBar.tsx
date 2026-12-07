@@ -145,14 +145,14 @@ export function InputBar({
           </svg>
         </button>
 
-        <div className="flex-1 flex items-end rounded-[20px] border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-1.5 min-h-[36px] focus-within:border-[#0A84FF] transition-colors">
+        <div className="flex-1 flex items-end rounded-full border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-1.5 min-h-[38px] focus-within:border-[#3797F0] transition-colors">
           <textarea
             ref={textareaRef}
             rows={1}
             value={text}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            placeholder={isRecording ? 'Recording audio…' : 'iMessage'}
+            placeholder={isRecording ? 'Recording audio…' : 'Message...'}
             disabled={disabled || isRecording}
             className="w-full resize-none bg-transparent text-[16px] leading-[1.35] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none max-h-[120px]"
           />

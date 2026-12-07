@@ -276,13 +276,14 @@ export const MessageBubble = memo(function MessageBubble({
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchEnd}
-            className={`relative rounded-[18px] text-[16px] leading-[1.35] break-words whitespace-pre-wrap select-text cursor-pointer ${
+            className={`relative rounded-[22px] text-[15px] leading-[1.35] break-words whitespace-pre-wrap select-text cursor-pointer ${
               message.media_type === 'image' ? 'p-1' : 'px-3.5 py-2'
             } ${
               isSent
-                ? 'bg-[var(--bubble-sent)] text-white'
+                ? 'text-white'
                 : 'bg-[var(--bubble-received)] text-[var(--text-primary)]'
             }`}
+            style={isSent ? { background: 'var(--bubble-sent)' } : undefined}
           >
             {message.media_type === 'image' && message.media_url ? (
               <img
