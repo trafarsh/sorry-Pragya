@@ -274,12 +274,56 @@ export function useMessages(currentUserId: string | null) {
     [currentUserId],
   )
 
+  const sendMedia = useCallback(
+    async (file: File | Blob, mediaType: 'image' | 'audio', replyToId?: string | null) => {
+      if (!supabase || !currentUserId) return
+      const ext = mediaType === 'image' ? (file instanceof File ? file.name.split('.').pop() || 'jpg' : 'jpg') : 'webm'
+      const path = `${currentUserId}/${Date.now()}.${ext}`
+
+      const { error: uploadError } = await supabase.storage
+        .from('chat-media')
+        .upload(path, file, { contentType: file.type || (mediaType === 'image' ? 'image/jpeg' : 'audio/webm') })
+
+      if (uploadError) return
+
+      const { data: urlData } = supabase.storage.from('chat-media').getPublicUrl(path)
+      const publicUrl = urlData.publicUrl
+
+      const insertPayload: Record<string, unknown> = {
+        sender_id: currentUserId,
+        body: mediaType === 'image' ? 'Photo' : 'Audio message',
+        media_url: publicUrl,
+        media_type: mediaType,
+      }
+      if (replyToId) {
+        insertPayload.reply_to = replyToId
+      }
+
+      const { data, error } = await supabase
+        .from('messages')
+        .insert(insertPayload)
+        .select()
+        .single()
+
+      if (!error && data) {
+        const saved = data as Message
+        setMessages((prev) =>
+          prev.some((m) => m.id === saved.id)
+            ? prev
+            : [...prev, { ...saved, status: 'delivered' }],
+        )
+      }
+    },
+    [currentUserId],
+  )
+
   return {
     messages,
     hasMore,
     loading,
     loadMore,
     sendMessage,
+    sendMedia,
     editMessage,
     unsendMessage,
     deleteForMe,

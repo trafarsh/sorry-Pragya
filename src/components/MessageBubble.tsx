@@ -23,6 +23,30 @@ function formatTime(iso: string): string {
   })
 }
 
+function renderBodyWithLinks(text: string, isSent: boolean) {
+  const urlRegex = /(https?:\/\/[^\s]+)/g
+  const parts = text.split(urlRegex)
+  return parts.map((part, idx) => {
+    if (urlRegex.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className={`underline break-all ${
+            isSent ? 'text-white' : 'text-[#0A84FF]'
+          }`}
+        >
+          {part}
+        </a>
+      )
+    }
+    return part
+  })
+}
+
 export const MessageBubble = memo(function MessageBubble({
   message,
   isSent,
@@ -159,7 +183,22 @@ export const MessageBubble = memo(function MessageBubble({
                 : 'bg-[var(--bubble-received)] text-[var(--text-primary)]'
             }`}
           >
-            {message.body}
+            {message.media_type === 'image' && message.media_url ? (
+              <img
+                src={message.media_url}
+                alt="Shared photo"
+                className="max-w-[220px] rounded-[12px] object-cover"
+              />
+            ) : message.media_type === 'audio' && message.media_url ? (
+              <audio
+                src={message.media_url}
+                controls
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-[220px] h-9"
+              />
+            ) : (
+              renderBodyWithLinks(message.body, isSent)
+            )}
 
             {/* Tapback reactions badge */}
             {reactionEntries.length > 0 && (

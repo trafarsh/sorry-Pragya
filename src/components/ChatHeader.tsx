@@ -4,6 +4,8 @@ interface ChatHeaderProps {
   isTyping: boolean
   lastSeen?: string | null
   onSwitchUser?: () => void
+  onAudioCall?: () => void
+  onVideoCall?: () => void
 }
 
 function formatLastSeen(iso?: string | null): string {
@@ -18,7 +20,15 @@ function formatLastSeen(iso?: string | null): string {
   return `last seen ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
 }
 
-export function ChatHeader({ name, isOnline, isTyping, lastSeen, onSwitchUser }: ChatHeaderProps) {
+export function ChatHeader({
+  name,
+  isOnline,
+  isTyping,
+  lastSeen,
+  onSwitchUser,
+  onAudioCall,
+  onVideoCall,
+}: ChatHeaderProps) {
   const initial = name.trim().charAt(0).toUpperCase() || '?'
   const statusText = isTyping
     ? 'typing…'
@@ -58,7 +68,7 @@ export function ChatHeader({ name, isOnline, isTyping, lastSeen, onSwitchUser }:
       </div>
 
       {/* Name & Status */}
-      <div className="flex flex-col min-w-0">
+      <div className="flex flex-col min-w-0 flex-1">
         <span className="text-[16px] font-semibold leading-tight text-[var(--text-primary)] truncate">
           {name}
         </span>
@@ -69,6 +79,54 @@ export function ChatHeader({ name, isOnline, isTyping, lastSeen, onSwitchUser }:
         >
           {statusText}
         </span>
+      </div>
+
+      {/* Audio & Video Call buttons */}
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={onAudioCall}
+          aria-label="Audio call"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={onVideoCall}
+          aria-label="Video call"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer active:scale-95"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M23 7l-7 5 7 5V7z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="1"
+              y="5"
+              width="15"
+              height="14"
+              rx="2"
+              ry="2"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
     </header>
   )

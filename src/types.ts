@@ -10,6 +10,8 @@ export interface Message {
   edited_at?: string | null
   reactions?: Record<string, string>
   reply_to?: string | null
+  media_url?: string | null
+  media_type?: 'image' | 'audio' | null
   status?: MessageStatus
 }
 
