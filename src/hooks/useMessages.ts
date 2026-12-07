@@ -141,7 +141,7 @@ export function useMessages(currentUserId: string | null) {
   }, [hasMore, messages])
 
   const sendMessage = useCallback(
-    async (body: string) => {
+    async (body: string, replyToId?: string | null) => {
       if (!supabase || !currentUserId) return
       const tempId = `temp-${Date.now()}`
       const optimistic: Message = {
@@ -151,19 +151,28 @@ export function useMessages(currentUserId: string | null) {
         created_at: new Date().toISOString(),
         delivered_at: null,
         read_at: null,
+        reactions: {},
+        reply_to: replyToId ?? null,
         status: 'sending',
       }
 
       setMessages((prev) => [...prev, optimistic])
 
+      const insertPayload: Record<string, unknown> = {
+        sender_id: currentUserId,
+        body,
+      }
+      if (replyToId) {
+        insertPayload.reply_to = replyToId
+      }
+
       const { data, error } = await supabase
         .from('messages')
-        .insert({ sender_id: currentUserId, body })
+        .insert(insertPayload)
         .select()
         .single()
 
       if (error || !data) {
-        // Keep the message visible if Supabase insert fails (e.g., table not created yet)
         return
       }
 
@@ -216,6 +225,35 @@ export function useMessages(currentUserId: string | null) {
     [currentUserId],
   )
 
+  const toggleReaction = useCallback(
+    async (id: string, emoji: string) => {
+      if (!currentUserId) return
+      let nextReactions: Record<string, string> = {}
+
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m.id !== id) return m
+          const current = { ...(m.reactions ?? {}) }
+          if (current[currentUserId] === emoji) {
+            delete current[currentUserId]
+          } else {
+            current[currentUserId] = emoji
+          }
+          nextReactions = current
+          return { ...m, reactions: current }
+        }),
+      )
+
+      if (supabase && !id.startsWith('temp-')) {
+        await supabase
+          .from('messages')
+          .update({ reactions: nextReactions })
+          .eq('id', id)
+      }
+    },
+    [currentUserId],
+  )
+
   return {
     messages,
     hasMore,
@@ -225,5 +263,6 @@ export function useMessages(currentUserId: string | null) {
     editMessage,
     unsendMessage,
     deleteForMe,
+    toggleReaction,
   }
 }

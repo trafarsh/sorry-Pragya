@@ -12,6 +12,8 @@ interface MessageListProps {
   onEdit?: (id: string, newBody: string) => void
   onUnsend?: (id: string) => void
   onDelete?: (id: string) => void
+  onReply?: (message: Message) => void
+  onReact?: (id: string, emoji: string) => void
 }
 
 function formatDateSeparator(iso: string): string {
@@ -56,6 +58,8 @@ export function MessageList({
   onEdit,
   onUnsend,
   onDelete,
+  onReply,
+  onReact,
 }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -140,9 +144,16 @@ export function MessageList({
                 isSent={isSent}
                 isFirstInGroup={isFirstInGroup}
                 isLastInGroup={isLastInGroup}
+                replyToMessage={
+                  msg.reply_to
+                    ? messages.find((m) => m.id === msg.reply_to) ?? null
+                    : null
+                }
                 onEdit={onEdit}
                 onUnsend={onUnsend}
                 onDelete={onDelete}
+                onReply={onReply}
+                onReact={onReact}
               />
 
               {index === lastSentIndex && (

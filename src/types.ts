@@ -8,6 +8,8 @@ export interface Message {
   delivered_at: string | null
   read_at: string | null
   edited_at?: string | null
+  reactions?: Record<string, string>
+  reply_to?: string | null
   status?: MessageStatus
 }
 

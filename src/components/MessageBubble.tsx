@@ -1,14 +1,19 @@
 import { useState, useRef } from 'react'
 import type { Message } from '../types'
 
+const TAPBACKS = ['❤️', '👍', '👎', '😂', '‼️', '❓'] as const
+
 interface MessageBubbleProps {
   message: Message
   isSent: boolean
   isLastInGroup: boolean
   isFirstInGroup: boolean
+  replyToMessage?: Message | null
   onEdit?: (id: string, newBody: string) => void
   onUnsend?: (id: string) => void
   onDelete?: (id: string) => void
+  onReply?: (message: Message) => void
+  onReact?: (id: string, emoji: string) => void
 }
 
 function formatTime(iso: string): string {
@@ -23,9 +28,12 @@ export function MessageBubble({
   isSent,
   isLastInGroup,
   isFirstInGroup,
+  replyToMessage,
   onEdit,
   onUnsend,
   onDelete,
+  onReply,
+  onReact,
 }: MessageBubbleProps) {
   const [showTimestamp, setShowTimestamp] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -54,12 +62,33 @@ export function MessageBubble({
     setIsEditing(false)
   }
 
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(message.body).catch(() => {})
+    setMenuOpen(false)
+  }
+
+  const reactionEntries = Object.values(message.reactions ?? {})
+
   return (
     <div
       className={`group relative flex flex-col ${menuOpen ? 'z-50' : 'z-0'} ${
         isSent ? 'items-end' : 'items-start'
-      } ${isFirstInGroup ? 'mt-[10px]' : 'mt-[2px]'} px-3 animate-message-in`}
+      } ${isFirstInGroup ? 'mt-[10px]' : 'mt-[2px]'} ${
+        reactionEntries.length > 0 ? 'mb-2' : ''
+      } px-3 animate-message-in`}
     >
+      {replyToMessage && (
+        <div
+          className={`mb-1 px-3 py-1 rounded-[12px] text-[12px] max-w-[70%] truncate border-[0.5px] border-[var(--hairline)] ${
+            isSent
+              ? 'bg-[#0A84FF]/15 text-[var(--text-secondary)]'
+              : 'bg-[var(--bubble-received)]/60 text-[var(--text-secondary)]'
+          }`}
+        >
+          Replying to: {replyToMessage.body}
+        </div>
+      )}
+
       {isEditing ? (
         <div className="flex flex-col gap-1.5 max-w-[75%] w-full items-end">
           <textarea
@@ -124,13 +153,26 @@ export function MessageBubble({
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchEnd}
-            className={`relative px-3.5 py-2 rounded-[18px] text-[16px] leading-[1.35] break-words whitespace-pre-wrap select-text ${
+            className={`relative px-3.5 py-2 rounded-[18px] text-[16px] leading-[1.35] break-words whitespace-pre-wrap select-text cursor-pointer ${
               isSent
                 ? 'bg-[var(--bubble-sent)] text-white'
                 : 'bg-[var(--bubble-received)] text-[var(--text-primary)]'
             }`}
           >
             {message.body}
+
+            {/* Tapback reactions badge */}
+            {reactionEntries.length > 0 && (
+              <div
+                className={`absolute -top-2.5 ${
+                  isSent ? '-left-2' : '-right-2'
+                } flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[var(--bg-primary)] border border-[var(--hairline)] shadow-sm text-[12px] leading-none`}
+              >
+                {reactionEntries.map((emoji, i) => (
+                  <span key={`${emoji}-${i}`}>{emoji}</span>
+                ))}
+              </div>
+            )}
 
             {/* iOS-style tail on the last bubble of a group */}
             {isLastInGroup && (
@@ -170,10 +212,44 @@ export function MessageBubble({
             onClick={() => setMenuOpen(false)}
           />
           <div
-            className={`absolute z-40 top-full mt-1.5 min-w-[140px] rounded-[14px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-lg overflow-hidden ${
+            className={`absolute z-40 top-full mt-1.5 min-w-[180px] rounded-[16px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-lg overflow-hidden ${
               isSent ? 'right-3' : 'left-3'
             }`}
           >
+            {/* iMessage Tapback bar */}
+            <div className="flex items-center justify-between px-2.5 py-2 border-b-[0.5px] border-[var(--hairline)]">
+              {TAPBACKS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    onReact?.(message.id, emoji)
+                  }}
+                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/15 text-[15px] transition-transform active:scale-125 cursor-pointer"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                onReply?.(message)
+              }}
+              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+            >
+              Reply
+            </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="w-full px-4 py-2.5 text-left text-[14px] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 border-b-[0.5px] border-[var(--hairline)] cursor-pointer"
+            >
+              Copy
+            </button>
             {isSent && (
               <>
                 <button

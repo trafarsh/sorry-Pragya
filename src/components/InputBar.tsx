@@ -1,12 +1,21 @@
 import { useRef, useState, type KeyboardEvent, type ChangeEvent } from 'react'
+import type { Message } from '../types'
 
 interface InputBarProps {
   onSend: (text: string) => void
   onTyping?: () => void
   disabled?: boolean
+  replyingTo?: Message | null
+  onCancelReply?: () => void
 }
 
-export function InputBar({ onSend, onTyping, disabled = false }: InputBarProps) {
+export function InputBar({
+  onSend,
+  onTyping,
+  disabled = false,
+  replyingTo,
+  onCancelReply,
+}: InputBarProps) {
   const [text, setText] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -48,42 +57,60 @@ export function InputBar({ onSend, onTyping, disabled = false }: InputBarProps) 
 
   return (
     <div
-      className="sticky bottom-0 z-20 flex items-end gap-2 px-3 py-2 bg-[var(--bg-header)] backdrop-blur-[20px] border-t-[0.5px] border-[var(--hairline)]"
+      className="sticky bottom-0 z-20 flex flex-col bg-[var(--bg-header)] backdrop-blur-[20px] border-t-[0.5px] border-[var(--hairline)]"
       style={{
         paddingBottom: 'calc(8px + env(safe-area-inset-bottom))',
       }}
     >
-      <div className="flex-1 flex items-end rounded-[20px] border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-1.5 min-h-[36px]">
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={text}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          placeholder="iMessage"
-          disabled={disabled}
-          className="w-full resize-none bg-transparent text-[16px] leading-[1.35] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none max-h-[120px]"
-        />
-      </div>
-
-      {hasText && (
-        <button
-          type="button"
-          onClick={handleSend}
-          aria-label="Send message"
-          className="flex items-center justify-center w-8 h-8 mb-[2px] rounded-full bg-[#0A84FF] text-white shrink-0 transition-transform active:scale-95 cursor-pointer"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M8 13V3M8 3L3.5 7.5M8 3L12.5 7.5"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+      {replyingTo && (
+        <div className="flex items-center justify-between px-4 py-1.5 border-b-[0.5px] border-[var(--hairline)] text-[12px] text-[var(--text-secondary)]">
+          <span className="truncate pr-2">
+            Replying to: <strong className="font-medium text-[var(--text-primary)]">{replyingTo.body}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={onCancelReply}
+            aria-label="Cancel reply"
+            className="text-[14px] px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
       )}
+
+      <div className="flex items-end gap-2 px-3 pt-2">
+        <div className="flex-1 flex items-end rounded-[20px] border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 py-1.5 min-h-[36px]">
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            value={text}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            placeholder="iMessage"
+            disabled={disabled}
+            className="w-full resize-none bg-transparent text-[16px] leading-[1.35] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none max-h-[120px]"
+          />
+        </div>
+
+        {hasText && (
+          <button
+            type="button"
+            onClick={handleSend}
+            aria-label="Send message"
+            className="flex items-center justify-center w-8 h-8 mb-[2px] rounded-full bg-[#0A84FF] text-white shrink-0 transition-transform active:scale-95 cursor-pointer"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M8 13V3M8 3L3.5 7.5M8 3L12.5 7.5"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+      </div>
     </div>
   )
 }

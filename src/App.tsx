@@ -5,6 +5,7 @@ import { usePresence } from './hooks/usePresence'
 import { ChatHeader } from './components/ChatHeader'
 import { MessageList } from './components/MessageList'
 import { InputBar } from './components/InputBar'
+import type { Message } from './types'
 
 type UserId = 'arshad' | 'pragya'
 
@@ -31,6 +32,8 @@ export default function App() {
     }
   }, [currentUserId])
 
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null)
+
   const {
     messages,
     hasMore,
@@ -39,6 +42,7 @@ export default function App() {
     editMessage,
     unsendMessage,
     deleteForMe,
+    toggleReaction,
   } = useMessages(currentUserId)
   const {
     partnerName,
@@ -99,8 +103,18 @@ export default function App() {
         onEdit={editMessage}
         onUnsend={unsendMessage}
         onDelete={deleteForMe}
+        onReply={(msg) => setReplyingTo(msg)}
+        onReact={toggleReaction}
       />
-      <InputBar onSend={sendMessage} onTyping={sendTyping} />
+      <InputBar
+        onSend={(text) => {
+          sendMessage(text, replyingTo?.id ?? null)
+          setReplyingTo(null)
+        }}
+        onTyping={sendTyping}
+        replyingTo={replyingTo}
+        onCancelReply={() => setReplyingTo(null)}
+      />
     </div>
   )
 }
