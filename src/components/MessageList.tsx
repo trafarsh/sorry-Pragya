@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Message } from '../types'
 import { MessageBubble } from './MessageBubble'
 import { TypingIndicator } from './TypingIndicator'
@@ -81,13 +81,18 @@ export function MessageList({
   useEffect(() => {
     if (messages.length > prevCountRef.current) {
       if (isNearBottom) {
-        scrollToBottom('smooth')
+        bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
       } else {
         setShowNewPill(true)
       }
     }
     prevCountRef.current = messages.length
   }, [messages.length, isNearBottom])
+
+  const messageMap = useMemo(
+    () => new Map(messages.map((m) => [m.id, m])),
+    [messages],
+  )
 
   const handleScroll = () => {
     const el = containerRef.current
@@ -145,9 +150,7 @@ export function MessageList({
                 isFirstInGroup={isFirstInGroup}
                 isLastInGroup={isLastInGroup}
                 replyToMessage={
-                  msg.reply_to
-                    ? messages.find((m) => m.id === msg.reply_to) ?? null
-                    : null
+                  msg.reply_to ? messageMap.get(msg.reply_to) ?? null : null
                 }
                 onEdit={onEdit}
                 onUnsend={onUnsend}

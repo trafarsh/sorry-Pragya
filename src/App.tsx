@@ -93,6 +93,10 @@ export default function App() {
         isOnline={isPartnerOnline}
         isTyping={isPartnerTyping}
         lastSeen={partnerLastSeen}
+        onSwitchUser={() => {
+          localStorage.removeItem(STORAGE_KEY)
+          setCurrentUserId(null)
+        }}
       />
       <MessageList
         messages={messages}

@@ -5,6 +5,7 @@ export function usePresence(currentUserId: string | null) {
   const [isPartnerOnline, setIsPartnerOnline] = useState(false)
   const [isPartnerTyping, setIsPartnerTyping] = useState(false)
   const typingTimeoutRef = useRef<number | null>(null)
+  const lastTypingSentRef = useRef<number>(0)
   const channelRef = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null)
 
   const partnerName = currentUserId === 'arshad' ? 'Pragya' : 'Arshad'
@@ -52,6 +53,9 @@ export function usePresence(currentUserId: string | null) {
 
   const sendTyping = useCallback(() => {
     if (!channelRef.current || !currentUserId) return
+    const now = Date.now()
+    if (now - lastTypingSentRef.current < 1500) return
+    lastTypingSentRef.current = now
     channelRef.current.send({
       type: 'broadcast',
       event: 'typing',

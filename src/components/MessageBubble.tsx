@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { memo, useState, useRef } from 'react'
 import type { Message } from '../types'
 
 const TAPBACKS = ['❤️', '👍', '👎', '😂', '‼️', '❓'] as const
@@ -23,7 +23,7 @@ function formatTime(iso: string): string {
   })
 }
 
-export function MessageBubble({
+export const MessageBubble = memo(function MessageBubble({
   message,
   isSent,
   isLastInGroup,
@@ -290,4 +290,4 @@ export function MessageBubble({
       )}
     </div>
   )
-}
+})

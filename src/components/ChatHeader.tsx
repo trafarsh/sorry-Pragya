@@ -3,6 +3,7 @@ interface ChatHeaderProps {
   isOnline: boolean
   isTyping: boolean
   lastSeen?: string | null
+  onSwitchUser?: () => void
 }
 
 function formatLastSeen(iso?: string | null): string {
@@ -17,7 +18,7 @@ function formatLastSeen(iso?: string | null): string {
   return `last seen ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
 }
 
-export function ChatHeader({ name, isOnline, isTyping, lastSeen }: ChatHeaderProps) {
+export function ChatHeader({ name, isOnline, isTyping, lastSeen, onSwitchUser }: ChatHeaderProps) {
   const initial = name.trim().charAt(0).toUpperCase() || '?'
   const statusText = isTyping
     ? 'typing…'
@@ -33,8 +34,13 @@ export function ChatHeader({ name, isOnline, isTyping, lastSeen }: ChatHeaderPro
         height: 'calc(56px + env(safe-area-inset-top))',
       }}
     >
-      {/* Decorative iOS back chevron */}
-      <div className="flex items-center justify-center w-8 h-8 text-[#0A84FF] select-none" aria-hidden="true">
+      {/* iOS back chevron (switch user) */}
+      <button
+        type="button"
+        onClick={onSwitchUser}
+        aria-label="Switch user"
+        className="flex items-center justify-center w-8 h-8 text-[#0A84FF] select-none cursor-pointer active:opacity-60"
+      >
         <svg width="12" height="20" viewBox="0 0 12 20" fill="none">
           <path
             d="M10.5 1.5L2 10L10.5 18.5"
@@ -44,7 +50,7 @@ export function ChatHeader({ name, isOnline, isTyping, lastSeen }: ChatHeaderPro
             strokeLinejoin="round"
           />
         </svg>
-      </div>
+      </button>
 
       {/* Avatar */}
       <div className="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-b from-[#9AA8D6] to-[#7B8AC4] text-white font-semibold text-[16px] shrink-0 select-none">

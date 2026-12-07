@@ -17,12 +17,11 @@ function getHiddenIds(userId: string | null): Set<string> {
 export function useMessages(currentUserId: string | null) {
   const [messages, setMessages] = useState<Message[]>([])
   const [hasMore, setHasMore] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(Boolean(supabase && currentUserId))
 
   // Initial load of latest 50 messages
   useEffect(() => {
     if (!supabase || !currentUserId) {
-      setLoading(false)
       return
     }
 
@@ -120,6 +119,27 @@ export function useMessages(currentUserId: string | null) {
 
     return () => {
       client.removeChannel(channel)
+    }
+  }, [currentUserId])
+
+  // Mark unread messages as read when tab regains focus
+  useEffect(() => {
+    if (!supabase || !currentUserId) return
+    const client = supabase
+
+    const handleVisibility = async () => {
+      if (document.visibilityState !== 'visible') return
+      const now = new Date().toISOString()
+      await client
+        .from('messages')
+        .update({ delivered_at: now, read_at: now })
+        .neq('sender_id', currentUserId)
+        .is('read_at', null)
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [currentUserId])
 
