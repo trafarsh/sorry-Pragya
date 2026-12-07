@@ -349,15 +349,16 @@ export const MessageBubble = memo(function MessageBubble({
       )}
 
       {menuOpen && (
-        <>
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
+          onClick={(e) => {
+            e.stopPropagation()
+            setMenuOpen(false)
+          }}
+        >
           <div
-            className="fixed inset-0 z-30"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div
-            className={`absolute z-40 top-full mt-2 w-[210px] rounded-[18px] bg-[var(--bg-header)] backdrop-blur-xl border-[0.5px] border-[var(--hairline)] shadow-xl overflow-hidden ${
-              isSent ? 'right-3' : 'left-3'
-            }`}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[320px] rounded-[20px] bg-[var(--bg-primary)] border border-[var(--hairline)] shadow-2xl overflow-hidden"
           >
             {/* Tapback bar */}
             <div className="flex items-center justify-between px-3 py-2.5 border-b-[0.5px] border-[var(--hairline)]">
@@ -461,7 +462,7 @@ export const MessageBubble = memo(function MessageBubble({
               </button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   )
