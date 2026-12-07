@@ -7,6 +7,7 @@ import { ChatHeader } from './components/ChatHeader'
 import { MessageList } from './components/MessageList'
 import { InputBar } from './components/InputBar'
 import { CallOverlay } from './components/CallOverlay'
+import { InstallBanner } from './components/InstallBanner'
 import type { Message } from './types'
 
 type UserId = 'arshad' | 'pragya'
@@ -173,6 +174,7 @@ export default function App() {
         onAudioCall={() => startCall('audio')}
         onVideoCall={() => startCall('video')}
       />
+      <InstallBanner />
       <MessageList
         messages={messages}
         currentUserId={currentUserId}

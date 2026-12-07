@@ -68,7 +68,15 @@ export function useMessages(currentUserId: string | null) {
     }
   }, [currentUserId])
 
-  // Realtime subscription for INSERT and UPDATE
+  // Request notification permission
+  useEffect(() => {
+    if (!currentUserId || !('Notification' in window)) return
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {})
+    }
+  }, [currentUserId])
+
+  // Realtime subscription for INSERT, UPDATE, DELETE
   useEffect(() => {
     if (!supabase || !currentUserId) return
     const client = supabase
@@ -86,6 +94,18 @@ export function useMessages(currentUserId: string | null) {
           })
 
           if (incoming.sender_id !== currentUserId) {
+            if (
+              document.visibilityState === 'hidden' &&
+              'Notification' in window &&
+              Notification.permission === 'granted'
+            ) {
+              const senderName = incoming.sender_id === 'arshad' ? 'Arshad' : 'Pragya'
+              new Notification(senderName, {
+                body: incoming.body,
+                icon: '/favicon.svg',
+              })
+            }
+
             const now = new Date().toISOString()
             const updates =
               document.visibilityState === 'visible'
