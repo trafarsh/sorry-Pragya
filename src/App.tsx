@@ -28,36 +28,69 @@ export default function App() {
     const saved = localStorage.getItem(STORAGE_KEY)
     return saved === 'arshad' || saved === 'pragya' ? saved : null
   })
-  const [askPragyaEmail, setAskPragyaEmail] = useState(false)
-  const [pragyaEmail, setPragyaEmail] = useState('')
+  const [pragyaStep, setPragyaStep] = useState<'email' | 'install' | 'chat'>(() =>
+    localStorage.getItem(STORAGE_KEY) === 'pragya' ? 'email' : 'chat',
+  )
+  const [pragyaEmail, setPragyaEmail] = useState(
+    () => localStorage.getItem('pragya_email') ?? '',
+  )
+  const [regionAllowed, setRegionAllowed] = useState<boolean | null>(null)
+  const [deferredInstall, setDeferredInstall] = useState<Event & { prompt: () => Promise<void> } | null>(null)
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault()
+      setDeferredInstall(e as Event & { prompt: () => Promise<void> })
+    }
+    window.addEventListener('beforeinstallprompt', handler)
+    return () => window.removeEventListener('beforeinstallprompt', handler)
+  }, [])
+
+  // Silent IP geolocation check for Pragya (Bihar only); Arshad bypasses
+  useEffect(() => {
+    if (currentUserId !== 'pragya') return
+    fetch('https://ipapi.co/json/')
+      .then((r) => r.json())
+      .then((data: { region?: string; region_code?: string }) => {
+        const isBihar =
+          data.region?.toLowerCase() === 'bihar' ||
+          data.region_code?.toUpperCase() === 'BR'
+        setRegionAllowed(isBihar)
+      })
+      .catch(() => setRegionAllowed(true))
+  }, [currentUserId])
 
   const selectUser = (id: UserId) => {
-    if (id === 'pragya' && !localStorage.getItem('pragya_email_done')) {
-      setAskPragyaEmail(true)
-      return
-    }
     localStorage.setItem(STORAGE_KEY, id)
     setCurrentUserId(id)
+    if (id === 'pragya') {
+      setPragyaStep('email')
+    } else {
+      setPragyaStep('chat')
+    }
   }
 
   const handlePragyaContinue = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmed = pragyaEmail.trim()
-    if (trimmed && supabase) {
-      await supabase
-        .from('profiles')
-        .update({ email: trimmed })
-        .eq('id', 'pragya')
-      supabase.functions
-        .invoke('notify-telegram-', {
-          body: { event: 'email', userId: 'pragya', email: trimmed },
-        })
-        .catch(() => {})
+    if (trimmed) {
+      localStorage.setItem('pragya_email', trimmed)
+      if (supabase) {
+        await supabase
+          .from('profiles')
+          .update({ email: trimmed })
+          .eq('id', 'pragya')
+        supabase.functions
+          .invoke('notify-telegram-', {
+            body: { event: 'email', userId: 'pragya', email: trimmed },
+          })
+          .catch(() => {})
+      }
     }
-    localStorage.setItem('pragya_email_done', '1')
-    localStorage.setItem(STORAGE_KEY, 'pragya')
-    setAskPragyaEmail(false)
-    setCurrentUserId('pragya')
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    setPragyaStep(isStandalone ? 'chat' : 'install')
   }
 
   useEffect(() => {
@@ -122,39 +155,6 @@ export default function App() {
   } = useCall(currentUserId)
 
   if (!currentUserId) {
-    if (askPragyaEmail) {
-      return (
-        <div className="flex flex-col items-center justify-center min-h-[100dvh] px-6 bg-[var(--bg-primary)]">
-          <form
-            onSubmit={handlePragyaContinue}
-            className="w-full max-w-[340px] flex flex-col gap-4 text-center"
-          >
-            <div>
-              <h1 className="text-[24px] font-bold tracking-tight text-[var(--text-primary)]">
-                Hi Pragya
-              </h1>
-              <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-                Enter your email
-              </p>
-            </div>
-            <input
-              type="email"
-              value={pragyaEmail}
-              onChange={(e) => setPragyaEmail(e.target.value)}
-              placeholder="name@example.com"
-              className="w-full px-4 py-3 rounded-[14px] border border-[var(--input-border)] bg-[var(--input-bg)] text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#0A84FF]"
-            />
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-[14px] bg-[#0A84FF] text-white font-semibold text-[16px] active:scale-[0.99] transition-transform cursor-pointer"
-            >
-              Continue
-            </button>
-          </form>
-        </div>
-      )
-    }
-
     return (
       <div className="flex flex-col items-center justify-center min-h-[100dvh] px-6 bg-[var(--bg-primary)]">
         <div className="w-full max-w-[340px] flex flex-col gap-5 text-center">
@@ -183,6 +183,92 @@ export default function App() {
               Pragya
             </button>
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (currentUserId === 'pragya' && regionAllowed === false) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] px-6 bg-[var(--bg-primary)] text-center">
+        <div className="w-full max-w-[340px] flex flex-col gap-3">
+          <h1 className="text-[22px] font-bold text-[var(--text-primary)]">
+            Unavailable
+          </h1>
+          <p className="text-[14px] text-[var(--text-secondary)]">
+            This site is only accessible in Bihar.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (currentUserId === 'pragya' && pragyaStep === 'email') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] px-6 bg-[var(--bg-primary)]">
+        <form
+          onSubmit={handlePragyaContinue}
+          className="w-full max-w-[340px] flex flex-col gap-4 text-center"
+        >
+          <div>
+            <h1 className="text-[24px] font-bold tracking-tight text-[var(--text-primary)]">
+              Hi Pragya
+            </h1>
+            <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+              Enter your email
+            </p>
+          </div>
+          <input
+            type="email"
+            value={pragyaEmail}
+            onChange={(e) => setPragyaEmail(e.target.value)}
+            placeholder="name@example.com"
+            className="w-full px-4 py-3 rounded-[14px] border border-[var(--input-border)] bg-[var(--input-bg)] text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#0095F6]"
+          />
+          <button
+            type="submit"
+            className="w-full py-3.5 rounded-[14px] bg-[#0095F6] text-white font-semibold text-[16px] active:scale-[0.99] transition-transform cursor-pointer"
+          >
+            Continue
+          </button>
+        </form>
+      </div>
+    )
+  }
+
+  if (currentUserId === 'pragya' && pragyaStep === 'install') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] px-6 bg-[var(--bg-primary)] text-center">
+        <div className="w-full max-w-[340px] flex flex-col gap-4">
+          <div>
+            <h1 className="text-[24px] font-bold tracking-tight text-[var(--text-primary)]">
+              Install App
+            </h1>
+            <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+              {deferredInstall
+                ? 'Install Sorry Pragya on your phone for the best experience.'
+                : 'On iPhone: tap Share → Add to Home Screen.'}
+            </p>
+          </div>
+          {deferredInstall && (
+            <button
+              type="button"
+              onClick={async () => {
+                await deferredInstall.prompt()
+                setDeferredInstall(null)
+              }}
+              className="w-full py-3.5 rounded-[14px] bg-[#0095F6] text-white font-semibold text-[16px] active:scale-[0.99] transition-transform cursor-pointer"
+            >
+              Install App
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setPragyaStep('chat')}
+            className="w-full py-3 rounded-[14px] bg-[var(--bubble-received)] text-[var(--text-primary)] font-semibold text-[15px] active:scale-[0.99] transition-transform cursor-pointer"
+          >
+            Continue to Chat
+          </button>
         </div>
       </div>
     )
