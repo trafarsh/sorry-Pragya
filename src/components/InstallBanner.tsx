@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 
-interface BeforeInstallPromptEvent extends Event {
+export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-export function InstallBanner() {
-  const [deferredPrompt, setDeferredPrompt] =
+interface InstallBannerProps {
+  deferredPrompt?: BeforeInstallPromptEvent | null
+  onClearPrompt?: () => void
+}
+
+export function InstallBanner({ deferredPrompt: externalPrompt, onClearPrompt }: InstallBannerProps = {}) {
+  const [internalPrompt, setInternalPrompt] =
     useState<BeforeInstallPromptEvent | null>(null)
+  const deferredPrompt = externalPrompt ?? internalPrompt
   const [showIosHint, setShowIosHint] = useState(false)
   const [dismissed, setDismissed] = useState(() =>
     Boolean(localStorage.getItem('install_banner_dismissed')),
@@ -31,7 +37,7 @@ export function InstallBanner() {
 
     const handler = (e: Event) => {
       e.preventDefault()
-      setDeferredPrompt(e as BeforeInstallPromptEvent)
+      setInternalPrompt(e as BeforeInstallPromptEvent)
     }
 
     window.addEventListener('beforeinstallprompt', handler)
@@ -61,7 +67,8 @@ export function InstallBanner() {
     if (!deferredPrompt) return
     await deferredPrompt.prompt()
     await deferredPrompt.userChoice
-    setDeferredPrompt(null)
+    setInternalPrompt(null)
+    onClearPrompt?.()
     handleDismiss()
   }
 
