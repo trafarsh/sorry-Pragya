@@ -12,6 +12,9 @@ export function InstallBanner() {
   const [dismissed, setDismissed] = useState(() =>
     Boolean(localStorage.getItem('install_banner_dismissed')),
   )
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission>(
+    () => ('Notification' in window ? Notification.permission : 'denied'),
+  )
 
   useEffect(() => {
     const isStandalone =
@@ -35,7 +38,18 @@ export function InstallBanner() {
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [dismissed])
 
-  if (dismissed || (!deferredPrompt && !showIosHint)) return null
+  const requestPermissions = async () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      const res = await Notification.requestPermission().catch(() => 'denied' as NotificationPermission)
+      setNotifPermission(res)
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+      stream.getTracks().forEach((t) => t.stop())
+    } catch {
+      // user may deny or device may lack camera
+    }
+  }
 
   const handleDismiss = () => {
     localStorage.setItem('install_banner_dismissed', '1')
@@ -43,6 +57,7 @@ export function InstallBanner() {
   }
 
   const handleInstall = async () => {
+    await requestPermissions()
     if (!deferredPrompt) return
     await deferredPrompt.prompt()
     await deferredPrompt.userChoice
@@ -50,31 +65,49 @@ export function InstallBanner() {
     handleDismiss()
   }
 
+  const showInstall = !dismissed && (Boolean(deferredPrompt) || showIosHint)
+  const showPerms = notifPermission === 'default'
+
+  if (!showInstall && !showPerms) return null
+
   return (
-    <div className="flex items-center justify-between gap-2 px-3 py-2 bg-[#0A84FF]/10 border-b-[0.5px] border-[var(--hairline)] text-[13px]">
+    <div className="flex items-center justify-between gap-2 px-3 py-2 bg-[#0095F6]/10 border-b-[0.5px] border-[var(--hairline)] text-[12px]">
       <span className="text-[var(--text-primary)] truncate">
-        {showIosHint
-          ? 'Install app: tap Share → Add to Home Screen'
-          : 'Install Sorry Pragya as an app'}
+        {showInstall
+          ? showIosHint
+            ? 'Install app: Share → Add to Home Screen'
+            : 'Install Sorry Pragya as an app'
+          : 'Enable notifications & call permissions'}
       </span>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
+        {showPerms && !deferredPrompt && (
+          <button
+            type="button"
+            onClick={requestPermissions}
+            className="px-2.5 py-1 rounded-full bg-[#0095F6] text-white text-[11px] font-medium cursor-pointer active:scale-95"
+          >
+            Allow
+          </button>
+        )}
         {deferredPrompt && (
           <button
             type="button"
             onClick={handleInstall}
-            className="px-3 py-1 rounded-full bg-[#0A84FF] text-white text-[12px] font-medium cursor-pointer active:scale-95"
+            className="px-2.5 py-1 rounded-full bg-[#0095F6] text-white text-[11px] font-medium cursor-pointer active:scale-95"
           >
             Install
           </button>
         )}
-        <button
-          type="button"
-          onClick={handleDismiss}
-          aria-label="Dismiss"
-          className="px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-        >
-          ✕
-        </button>
+        {showInstall && (
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label="Dismiss"
+            className="px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            ✕
+          </button>
+        )}
       </div>
     </div>
   )
